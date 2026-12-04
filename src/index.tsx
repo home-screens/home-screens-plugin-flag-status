@@ -1,54 +1,9 @@
 import React from 'react';
 import type { PluginComponentProps } from './hs-plugin';
 import { useHostFrameStyle } from './host-style';
+import { FLAGWATCH_URL, transformFlagData, type FlagData } from './flag-data';
 
 const PLUGIN_ID = 'flag-status';
-const FLAGWATCH_URL = 'https://flagwatch.net/api/v1/';
-
-interface FlagData {
-  status: 'full-staff' | 'half-staff';
-  reason?: string;
-  orderFrom?: string;
-  url?: string;
-}
-
-interface FlagWatchItem {
-  start_date: string;
-  end_date: string;
-  reason: string;
-  order_from: string;
-  url: string;
-}
-
-/**
- * Transform FlagWatch API response into our FlagData shape.
- * Compares today's date (Eastern time, where federal proclamations are issued)
- * against each item's start/end dates to find active proclamations.
- */
-function transformFlagData(raw: unknown): FlagData {
-  const items = (raw as { items?: FlagWatchItem[] }).items ?? [];
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
-
-  const active = items.find((item) => {
-    const start = item.start_date;
-    // FlagWatch uses empty end_date for single-day proclamations (the common case).
-    // Do NOT treat empty end_date as open-ended — that causes stale proclamations
-    // from months ago to appear permanently active.
-    const end = item.end_date || start;
-    return today >= start && today <= end;
-  });
-
-  if (active) {
-    return {
-      status: 'half-staff',
-      reason: active.reason,
-      orderFrom: active.order_from,
-      url: active.url,
-    };
-  }
-
-  return { status: 'full-staff' };
-}
 
 /** Fetch flag status via the plugin proxy with polling. */
 function useFlagData(refreshMs: number): [FlagData | null, string | null] {

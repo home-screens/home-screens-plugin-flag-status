@@ -29,7 +29,7 @@ For general Home Screens setup, see the [documentation](https://homescreens.dev/
 
 ## Data Source
 
-Flag status is fetched from `https://flagwatch.net/api/v1/` via the Home Screens server-side proxy. FlagWatch tracks federal proclamations from the White House and state governors.
+Flag status is fetched from `https://flagwatch.net/api/v2/status` via the Home Screens server-side proxy. FlagWatch tracks federal proclamations from the White House and state governors.
 
 ## Building
 
